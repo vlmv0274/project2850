@@ -1,7 +1,0 @@
-ktor:
-  deployment:
-    port: 8080
-  application:
-    modules:
-      - com.example.PebbleKt.configurePebble
-      - com.example.RoutingKt.configureRouting
