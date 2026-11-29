@@ -1,40 +1,44 @@
 ```mermaid
 classDiagram
-    Database <|-- Timetable
-    Database <|-- ModuleDatabase
-    Timetable -- Session
-    Session -- Module
-    ModuleDatabase -- Module
+    HasID <|.. Session : implements
+    HasID <|.. Module : implements
+    Database --> Session
+    Database --> Module
+    Session --> Module : moduleID
+    
+    class HasID {
+        <<interface>>
+        + Uuid id>>
+    }
 
     class Database {
-        str filePath
-        loadDatabase()
-        saveDatabase()
-    }
-
-    class Timetable{
-        editSession(id, *)
-    }
-
-    class ModuleDatabase {
-        editModule(id, *)
+        - String filePath
+        - List<Type> data
+        - String filePath
+        - load()
+        + save()
+        + add(item: Type)
+        + getItem(id: Uuid)
+        + remove(id: Uuid)
+        + getDataList()
+        
+        
     }
 
     class Session {
-        uuid id
-        str name
-        LocalDate startTime
-        LocalDate endTime
-        str lecturerName
-        str room
-        bool mandatory
-        str type
-        uuid moduleID
+        + Uuid id
+        + String name
+        + LocalDateTime startTime
+        + LocalDateTime endTime
+        + String lecturerName
+        + String room
+        + bool mandatory
+        + String type
+        + Uuid moduleID
     }
 
     class Module {
-        uuid id
-        str name
-        list[uuid] associatedSessions
+        + Uuid id
+        + String name
     }
 ```
