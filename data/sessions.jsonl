@@ -1,0 +1,3 @@
+{"id":"10000000-0000-0000-0000-000000000001","name":"SE Lecture","startTime":"2026-11-30T09:00","endTime":"2026-11-30T10:00","lecturerName":"Dr Smith","room":"LT 1","mandatory":true,"type":"lecture","moduleID":"00000000-0000-0000-0000-000000000001"}
+{"id":"10000000-0000-0000-0000-000000000002","name":"SE Lab","startTime":"2026-12-01T11:00","endTime":"2026-12-01T13:00","lecturerName":"Dr Smith","room":"Lab 2.05","mandatory":false,"type":"lab","moduleID":"00000000-0000-0000-0000-000000000001"}
+{"id":"10000000-0000-0000-0000-000000000003","name":"Algorithms Seminar","startTime":"2026-12-02T14:00","endTime":"2026-12-02T15:00","lecturerName":"Dr Jones","room":"Room 3.10","mandatory":true,"type":"seminar","moduleID":"00000000-0000-0000-0000-000000000002"}
