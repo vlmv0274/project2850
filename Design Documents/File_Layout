@@ -23,3 +23,5 @@ App/
 -----/UNDER_CONSTRUCTION_Danny.html
 ----/templates/
 -----/timetable.peb
+----application.yaml
+----logback.html
