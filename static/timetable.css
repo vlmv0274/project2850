@@ -1,0 +1,209 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Trebuchet MS',
+        'Lucida Sans Unicode',
+        Arial, sans-serif;
+
+    background: #f5f5f594;
+    color: #302F2B;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+/* Page heading */
+
+.page-header {
+    text-align: center;
+    padding: 15px;
+}
+
+.page-header h1 {
+    font-size: 1.7rem;
+    margin-bottom: 5px;
+}
+
+.page-header p {
+    color: #777;
+    font-size: 0.9rem;
+}
+
+/* Week navigation */
+
+.week-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    gap: 10px;
+}
+
+.week-navigation h2 {
+    font-size: 1rem;
+    text-align: center;
+}
+
+.week-navigation button {
+    background: #5c5a57;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 14px;
+    cursor: pointer;
+}
+
+/* Horizontal scrolling */
+
+.timetable-scroll {
+    width: 100%;
+    overflow-x: auto;
+    padding: 10px;
+}
+
+/* Main timetable */
+
+.timetable {
+    min-width: 650px;
+}
+
+/* Header grid */
+
+.timetable-header {
+    display: grid;
+    grid-template-columns:
+        60px repeat(5, minmax(110px, 1fr));
+
+    position: sticky;
+    top: 0;
+    z-index: 3;
+}
+
+.day-heading,
+.time-heading {
+    text-align: center;
+    padding: 10px 3px;
+    background: #dedfdf;
+    border: 1px solid #ccc;
+}
+
+.day-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.day-heading span {
+    font-size: 0.8rem;
+    color: #777;
+}
+
+/* Timetable body */
+
+.timetable-body {
+    display: grid;
+    grid-template-columns:
+        60px repeat(5, minmax(110px, 1fr));
+
+    height: 600px;
+}
+
+/* Time column */
+
+.time-column {
+    background: #e9e9e9;
+}
+
+.time-label {
+    height: 60px;
+    padding: 4px;
+    font-size: 0.75rem;
+    color: #777;
+    text-align: center;
+}
+
+/* Day columns */
+
+.day-column {
+    position: relative;
+
+    border-left: 1px solid #ccc;
+
+    background-color: #fafafa;
+
+    background-image:
+        repeating-linear-gradient(
+            to bottom,
+            transparent 0px,
+            transparent 59px,
+            #ddd 59px,
+            #ddd 60px
+        );
+}
+
+/* Session cards */
+
+.session-card {
+    position: absolute;
+
+    left: 3px;
+    right: 3px;
+
+    padding: 6px;
+
+    background: #cbd1eaca;
+
+    border-left: 4px solid #7186b5;
+    border-radius: 6px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    overflow: hidden;
+
+    font-size: 0.75rem;
+}
+
+.session-card strong {
+    font-size: 0.85rem;
+}
+
+.session-card span {
+    font-weight: normal;
+}
+
+/* changes in colour for lectures/labs/seminars(better name than "non-mandatory" I thought */
+
+.session-card.lecture {
+    background: #cbd1eaca;
+    border-color: #7186b5;
+}
+
+.session-card.seminar {
+    background: #c5dfd1;
+    border-color: #65a582;
+}
+
+.session-card.lab {
+    background: #e8d7b6;
+    border-color: #c49a52;
+}
+
+/* changes for mobile as intended device going off of interviews */
+
+@media (max-width: 600px) {
+
+    .week-navigation h2 {
+        font-size: 0.85rem;
+    }
+
+    .timetable-scroll {
+        padding: 5px;
+    }
+
+}
+
