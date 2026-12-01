@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+    <link rel="stylesheet"
+          href="/static/timetable.css">
+    <title>My Timetable</title>
+</head>
+<body>
+    <header class="page-header">
+        <h1>My Timetable</h1>
+        <p>View your schedule for the week</p>
+    </header>
+    <main>
+        <div class="week-navigation">
+            <button aria-label="Previous week">
+                &#10094;
+            </button>
+            <h2>
+                {{ timetable.weekStart }}
+                -
+                {{ timetable.weekEnd }}
+            </h2>
+            <button aria-label="Next week">
+                &#10095;
+            </button>
+        </div>
+        <div class="timetable-scroll">
+            <div class="timetable">
+                <!-- Day headings -->
+                <div class="timetable-header">
+                    <div class="time-heading">
+                        Time
+                    </div>
+                    {% for day in timetable.days %}
+                        <div class="day-heading">
+                            <strong>{{ day.name }}</strong>
+                            <span>{{ day.date }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+                <!-- Timetable contents -->
+                <div class="timetable-body">
+                    <!-- Time column -->
+                    <div class="time-column">
+                        {% for hour in timetable.hours %}
+                            <div class="time-label">
+                                {{ hour }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <!-- Day columns -->
+                    {% for day in timetable.days %}
+                        <div class="day-column">
+                            {% for item in day.sessions %}
+                                <article
+                                    class="session-card"
+                                    style="top: {{ item.top }}px;
+                                           height: {{ item.height }}px;">
+                                    <strong>
+                                        {{ item.module.name }}
+                                    </strong>
+                                    <span>
+                                        {{ item.session.type }}
+                                    </span>
+                                    <span>
+                                        {{ item.session.startTime.hour }}:
+                                        {{ item.session.startTime.minute }}
+                                        -
+                                        {{ item.session.endTime.hour }}:
+                                        {{ item.session.endTime.minute }}
+                                    </span>
+                                    <span>
+                                        {{ item.session.room }}
+                                    </span>
+                                </article>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
