@@ -17,7 +17,6 @@ class Timetabling {
         modules: List<Module>
     ): WeeklyTimetable {
 
-        // Find Monday of the selected week
         val daysSinceMonday =
             selectedDate.dayOfWeek.isoDayNumber - 1
 
