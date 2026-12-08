@@ -5,7 +5,8 @@
 body {
     margin: 0;
     font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
-    background: #f5f5f594;
+    /* Colour to off white/light grey as a way to reduce the harsh white for users/reduce power consumption similar to Youtubes change in 2011 */
+    background: #F5F5F5;
 
     color: #302F2B;
     font-family: inherit;
@@ -25,6 +26,7 @@ h1 {
     font-weight: 600;
 }
 
+/* For the events as per design */
 .carousel {
     position: relative;
     width: 100%;
@@ -95,7 +97,7 @@ h1 {
     background: black;
 }
 
-
+/* for links to other pages */
 .button-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
