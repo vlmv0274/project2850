@@ -1,8 +1,9 @@
 import io.ktor.server.application.*
+import io.ktor.server.pebble.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
-import io.ktor.server.pebble.*
 import kotlinx.datetime.Clock
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import timetable.Timetabling
@@ -15,31 +16,20 @@ fun Application.configureTimetableRoutes() {
 
         get("/timetable") {
 
-            val sessions =
-                sessionDatabase.getDataList()
+            // /timetable?week=2026-12-14 shows the week containing that date.
+            // A missing or invalid value falls back to the current week.
+            val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
+            val selectedDate = call.request.queryParameters["week"]
+                ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+                ?: today
 
-            val modules =
-                moduleDatabase.getDataList()
-
-            val today = Clock.System.todayIn(
-                TimeZone.currentSystemDefault()
+            val timetable = timetableService.createTimetable(
+                selectedDate = selectedDate,
+                sessions = sessionDatabase.getDataList(),
+                modules = moduleDatabase.getDataList()
             )
 
-            val timetable =
-                timetableService.createTimetable(
-                    selectedDate = today,
-                    sessions = sessions,
-                    modules = modules
-                )
-
-            call.respond(
-                PebbleContent(
-                    "timetable.peb",
-                    mapOf(
-                        "timetable" to timetable
-                    )
-                )
-            )
+            call.respond(PebbleContent("timetable.peb", mapOf("timetable" to timetable)))
         }
     }
 }

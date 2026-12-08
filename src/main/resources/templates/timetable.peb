@@ -2,86 +2,216 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1">
-    <link rel="stylesheet"
-          href="/static/timetable.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#F6F7F9">
     <title>My Timetable</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+    <link rel="stylesheet" href="/static/timetable.css">
+    <script src="/static/timetable.js" defer></script>
 </head>
 <body>
-    <header class="page-header">
-        <h1>My Timetable</h1>
-        <p>View your schedule for the week</p>
-    </header>
-    <main>
-        <div class="week-navigation">
-            <button aria-label="Previous week">
-                &#10094;
-            </button>
-            <h2>
-                {{ timetable.weekStart }}
-                -
-                {{ timetable.weekEnd }}
-            </h2>
-            <button aria-label="Next week">
-                &#10095;
-            </button>
+{#
+    Data this template needs (model key "timetable" = WeeklyTimetable):
+      timetable.weekStart / weekEnd          LocalDate
+      timetable.days[]                       TimetableDay: name, date, sessions[]
+      day.sessions[]                         TimetableSession: session (Session), module (Module)
+    Everything else (week labels, Done/Now/Next, gaps, filters, details) is worked out in /static/timetable.js.
+#}
+<div class="tt" id="tt" data-view="day" data-week-start="{{ timetable.weekStart }}">
+
+    <header class="tt-header">
+        <div class="tt-header__text">
+            <a class="tt-home" href="/static/pebble-index.html">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+                Home
+            </a>
+            <p class="tt-eyebrow"><span id="week-label">Week</span> · <span id="week-range">{{ timetable.weekStart }} – {{ timetable.weekEnd }}</span></p>
+            <h1 class="tt-title">Timetable</h1>
         </div>
-        <div class="timetable-scroll">
-            <div class="timetable">
-                <!-- Day headings -->
-                <div class="timetable-header">
-                    <div class="time-heading">
-                        Time
-                    </div>
+        <div class="seg" role="group" aria-label="View">
+            <button type="button" class="seg__btn" data-view-btn="day" aria-pressed="true">Day</button>
+            <button type="button" class="seg__btn" data-view-btn="week" aria-pressed="false">Week</button>
+        </div>
+    </header>
+
+    <div class="tt-layout">
+
+        <aside class="tt-side">
+            <nav class="week-nav" aria-label="Choose a day">
+                <a class="icon-btn week-nav__prev" id="prev-week" href="/timetable" aria-label="Previous week">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+                </a>
+                <p class="week-nav__label" id="week-range-side">{{ timetable.weekStart }} – {{ timetable.weekEnd }}</p>
+                <a class="icon-btn week-nav__next" id="next-week" href="/timetable" aria-label="Next week">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+                </a>
+                <div class="day-strip">
                     {% for day in timetable.days %}
-                        <div class="day-heading">
-                            <strong>{{ day.name }}</strong>
-                            <span>{{ day.date }}</span>
-                        </div>
+                    <button type="button" class="day-chip" data-day-btn="{{ loop.index }}" data-date="{{ day.date }}" aria-pressed="false">
+                        <span class="day-chip__name">{{ day.name | slice(0,3) }}</span>
+                        <span class="day-chip__num">{{ day.date.dayOfMonth }}</span>
+                        <span class="day-chip__meta" data-chip-meta></span>
+                        <span class="day-chip__dots" aria-hidden="true">{% for item in day.sessions %}<span class="dot dot--{{ item.session.type | lower }}{% if item.session.mandatory %} is-required{% endif %}"></span>{% endfor %}</span>
+                    </button>
                     {% endfor %}
                 </div>
-                <!-- Timetable contents -->
-                <div class="timetable-body">
-                    <!-- Time column -->
-                    <div class="time-column">
-                        {% for hour in timetable.hours %}
-                            <div class="time-label">
-                                {{ hour }}
-                            </div>
-                        {% endfor %}
-                    </div>
-                    <!-- Day columns -->
-                    {% for day in timetable.days %}
-                        <div class="day-column">
-                            {% for item in day.sessions %}
-                                <article
-                                    class="session-card"
-                                    style="top: {{ item.top }}px;
-                                           height: {{ item.height }}px;">
-                                    <strong>
-                                        {{ item.module.name }}
-                                    </strong>
-                                    <span>
-                                        {{ item.session.type }}
-                                    </span>
-                                    <span>
-                                        {{ item.session.startTime.hour }}:
-                                        {{ item.session.startTime.minute }}
-                                        -
-                                        {{ item.session.endTime.hour }}:
-                                        {{ item.session.endTime.minute }}
-                                    </span>
-                                    <span>
-                                        {{ item.session.room }}
-                                    </span>
-                                </article>
-                            {% endfor %}
-                        </div>
+            </nav>
+
+            <p class="week-banner" id="week-banner" hidden>
+                <span id="week-banner-text">Viewing another week</span>
+                <a href="/timetable">Back to this week</a>
+            </p>
+
+            <section class="up-next" id="up-next" aria-label="Up next" hidden>
+                <div class="up-next__top">
+                    <span class="up-next__label" id="up-next-label">Up next</span>
+                    <span class="up-next__time" id="up-next-time"></span>
+                </div>
+                <p class="up-next__module" id="up-next-module"></p>
+                <p class="up-next__meta" id="up-next-meta"></p>
+                <div class="up-next__actions">
+                    <button type="button" class="btn btn--on-dark" id="up-next-open">Details</button>
+                    <a class="btn btn--outline-dark" href="https://www.leeds.ac.uk/campusmap" target="_blank" rel="noopener">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg>
+                        Directions
+                    </a>
+                </div>
+            </section>
+
+            <ul class="legend" aria-label="Session types">
+                <li><span class="dot dot--lecture"></span>Lecture</li>
+                <li><span class="dot dot--seminar"></span>Seminar</li>
+                <li><span class="dot dot--lab"></span>Lab</li>
+            </ul>
+        </aside>
+
+        <main class="tt-main">
+            <div class="tt-toolbar">
+                <p class="tt-summary" id="summary" aria-live="polite"></p>
+                <button type="button" class="filter-chip" id="required-toggle" aria-pressed="false">
+                    <span class="filter-chip__pill">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                        Required only
+                    </span>
+                </button>
+            </div>
+
+            {% for day in timetable.days %}
+            <section class="day-panel" data-day="{{ loop.index }}" aria-labelledby="day-title-{{ loop.index }}">
+                <h2 class="day-panel__title" id="day-title-{{ loop.index }}">
+                    <span data-day-title>{{ day.name }} {{ day.date.dayOfMonth }}</span>
+                    <span class="day-panel__meta" data-day-meta></span>
+                </h2>
+                <div class="day-panel__list">
+                    {% for item in day.sessions %}
+                    <button type="button"
+                            class="session session--{{ item.session.type | lower }}{% if item.session.mandatory %} is-required{% endif %}"
+                            data-id="{{ item.session.id }}"
+                            data-start="{{ item.session.startTime }}"
+                            data-end="{{ item.session.endTime }}"
+                            data-module="{{ item.module.name }}"
+                            data-title="{{ item.session.name }}"
+                            data-type="{{ item.session.type }}"
+                            data-room="{{ item.session.room }}"
+                            data-lecturer="{{ item.session.lecturerName }}"
+                            data-required="{{ item.session.mandatory }}">
+                        <span class="session__time">
+                            <span class="session__start">{{ item.session.startTime.time }}</span>
+                            <span class="session__end">{{ item.session.endTime.time }}</span>
+                        </span>
+                        <span class="session__card">
+                            <span class="session__tags">
+                                <span class="tag tag--type tag--{{ item.session.type | lower }}">{{ item.session.type }}</span>
+                                {% if item.session.mandatory %}<span class="tag tag--required">Required</span>{% endif %}
+                                <span class="badge" data-badge hidden></span>
+                            </span>
+                            <span class="session__module">{{ item.module.name }}</span>
+                            <span class="session__title">{{ item.session.name }}</span>
+                            <span class="session__where">
+                                <span class="session__type-text">{{ item.session.type }} · </span>
+                                <span class="session__room">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg>
+                                    {{ item.session.room }}
+                                </span>
+                                <span class="session__lecturer">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+                                    {{ item.session.lecturerName }}
+                                </span>
+                            </span>
+                        </span>
+                        <svg class="session__chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+                    </button>
                     {% endfor %}
+                </div>
+                <div class="day-panel__empty" data-empty hidden>
+                    <p class="day-panel__empty-title">Nothing scheduled</p>
+                    <p class="day-panel__empty-text" data-empty-text>No sessions on this day.</p>
+                </div>
+            </section>
+            {% endfor %}
+        </main>
+
+        <aside class="details" id="details" aria-labelledby="details-module">
+            <div class="details__body" id="details-body" hidden>
+                <span class="details__grabber" aria-hidden="true"></span>
+                <div class="details__top">
+                    <span class="details__tags">
+                        <span class="tag tag--type" id="details-type"></span>
+                        <span class="tag tag--required" id="details-required" hidden>Required</span>
+                    </span>
+                    <button type="button" class="icon-btn details__close" id="details-close" aria-label="Close details">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                    </button>
+                </div>
+                <h2 class="details__module" id="details-module"></h2>
+                <p class="details__title" id="details-title"></p>
+                <dl class="details__facts">
+                    <dt>When</dt><dd id="details-when"></dd>
+                    <dt>Room</dt><dd id="details-room"></dd>
+                    <dt>Lecturer</dt><dd id="details-lecturer"></dd>
+                    <dt>Attendance</dt><dd id="details-attendance"></dd>
+                </dl>
+                <div class="details__actions">
+                    <a class="btn btn--primary details__checkin" id="details-checkin">Check in</a>
+                    <a class="btn" href="https://www.leeds.ac.uk/campusmap" target="_blank" rel="noopener">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg>
+                        Directions
+                    </a>
+                    <button type="button" class="btn" id="details-calendar">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>
+                        <span id="details-calendar-label">Add to calendar</span>
+                    </button>
                 </div>
             </div>
-        </div>
-    </main>
+            <div class="details__placeholder" id="details-placeholder">
+                <p class="details__placeholder-title">No session selected</p>
+                <p>Pick a session to see its room, lecturer and check-in.</p>
+            </div>
+        </aside>
+    </div>
+
+    <nav class="tab-bar" aria-label="App">
+        <a href="/static/pebble-index.html">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z"/></svg>
+            Home
+        </a>
+        <a href="/timetable" aria-current="page">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>
+            Timetable
+        </a>
+        <a href="/static/UNDER_CONSTRUCTION.html">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg>
+            Check in
+        </a>
+        <a href="https://www.leeds.ac.uk/campusmap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L4 6v14l5-2 6 2 5-2V4l-5 2-6-2zM9 4v14M15 6v14"/></svg>
+            Map
+        </a>
+    </nav>
+</div>
+
+<div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
 </body>
 </html>

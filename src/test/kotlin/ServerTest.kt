@@ -19,4 +19,24 @@ class ServerTest {
         assertEquals(HttpStatusCode.OK, response.status)
         assertContains(response.bodyAsText(), "My Timetable")
     }
+
+    @Test
+    fun `timetable shows the week containing the requested date`() = testApplication {
+        configure()
+        val body = client.get("/timetable?week=2026-12-16").bodyAsText()
+        assertContains(body, "data-week-start=\"2026-12-14\"")
+    }
+
+    @Test
+    fun `timetable ignores a bad week value`() = testApplication {
+        configure()
+        assertEquals(HttpStatusCode.OK, client.get("/timetable?week=not-a-date").status)
+    }
+
+    @Test
+    fun `timetable lists sessions from the data file`() = testApplication {
+        configure()
+        val body = client.get("/timetable?week=2026-12-07").bodyAsText()
+        assertContains(body, "Shading and lighting")
+    }
 }
